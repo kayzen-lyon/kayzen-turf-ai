@@ -10,7 +10,7 @@ import { loadPronostics } from "./load-pronostics";
 
 // Le calcul des pronostics est mis en cache 5 min par jour dans
 // `loadPronostics` ; la page reste rafraîchie au même rythme.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 type PageProps = { searchParams: Promise<{ jour?: string | string[] }> };
 

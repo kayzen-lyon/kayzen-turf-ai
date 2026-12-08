@@ -7,7 +7,7 @@ import { compareRaceTime } from "@/lib/race-status";
 
 // Le bandeau de course relit les cotes en direct ; cinq minutes suffisent pour
 // la liste, dont le compte à rebours est actualisé côté navigateur.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Direct — courses imminentes",

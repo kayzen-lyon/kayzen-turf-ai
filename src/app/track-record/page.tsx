@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /** Le rapport est recalculé chaque semaine : une heure de cache suffit. */
-export const revalidate = 3600;
+export const revalidate = 21600;
 
 export default async function TrackRecordPage() {
   const report = (await getLatestTrackRecord()) as unknown as Report | null;

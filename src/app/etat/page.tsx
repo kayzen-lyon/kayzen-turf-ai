@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 /** La page de statut n'a pas besoin de relire la base chaque minute. */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * Écart normal maximal entre les deux imports quotidiens (04:30 et 17:30 UTC) :

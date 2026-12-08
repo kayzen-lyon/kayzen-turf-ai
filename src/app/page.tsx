@@ -4,7 +4,7 @@ import { getLatestTrackRecord, getRaces } from "@/lib/race-repository";
 // `force-dynamic` refaisait la cascade de requêtes à chaque visite (TTFB mesuré
 // à 2,2 s). Cinq minutes de fraîcheur réduisent les lectures répétées sans
 // retarder les données live, qui sont actualisées séparément.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function Home() {
   const [races, report] = await Promise.all([getRaces(), getLatestTrackRecord()]);

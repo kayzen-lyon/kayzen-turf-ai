@@ -25,7 +25,7 @@ import type { RaceAnalysis } from "@/lib/types";
  * Rendu incrémental comme la page course : la liste vide de
  * `generateStaticParams` active le cache page par page.
  */
-export const revalidate = 900;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];

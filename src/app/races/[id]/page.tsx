@@ -33,7 +33,7 @@ type RacePageProps = {
  * entrée /races dans le manifeste de prérendu). La liste vide n'ajoute rien au
  * build ; elle active le rendu incrémental à la demande, page par page.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];
