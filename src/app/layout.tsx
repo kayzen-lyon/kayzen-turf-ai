@@ -25,21 +25,18 @@ export const metadata: Metadata = {
   keywords: ["pronostics PMU", "turf IA", "value bet", "courses hippiques", "Quinte+", "analyse turf"],
   authors: [{ name: "Kayzen Lyon", url: "https://kayzen-lyon.fr" }],
   robots: { index: true, follow: true },
-  alternates: { canonical: "/" },
+  // Ni canonical ni `og:url`/titres ici : posés au niveau du layout, ils
+  // étaient hérités par toutes les pages sans bloc propre (carte de partage et
+  // canonical de l'accueil sur /methode, /lexique, /hors-ligne…). Le canonical
+  // de l'accueil est déclaré dans page.tsx ; titres et descriptions sociaux
+  // reprennent automatiquement ceux de chaque page.
   openGraph: {
     type: "website",
     locale: "fr_FR",
     siteName: "Kayzen Turf",
-    url: "/",
-    title: "Kayzen Turf — Pronostics PMU assistés par IA",
-    description:
-      "Analysez les courses PMU avec l'intelligence artificielle : probabilités calibrées, avis IA face au marché, tickets et suivi de performance.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kayzen Turf — Pronostics PMU assistés par IA",
-    description:
-      "Analysez les courses PMU avec l'intelligence artificielle : probabilités calibrées, avis IA face au marché, tickets et suivi de performance.",
   },
   // Next génère lui-même les balises depuis src/app/icon.png et
   // src/app/apple-icon.png : rien à déclarer ici.
@@ -77,11 +74,6 @@ const jsonLd = {
       name: "Kayzen Turf",
       description: "Plateforme d'aide à la décision pour pronostics hippiques PMU assistée par IA.",
       inLanguage: "fr-FR",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: `${SITE_URL}/?q={search_term_string}`,
-        "query-input": "required name=search_term_string",
-      },
     },
     {
       "@type": "Organization",

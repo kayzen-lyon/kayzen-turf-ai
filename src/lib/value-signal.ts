@@ -118,6 +118,8 @@ type GapInput = { odds: number; fundamentalProbability?: number | null; marketPr
 
 /** Écart IA − marché en points de probabilité, `null` si l'un des deux manque. */
 export function aiMarketGap(horse: GapInput): number | null {
+  // `Number(null)` vaut 0 : sans ce garde, un avis IA absent devenait « 0 % ».
+  if (horse.fundamentalProbability == null) return null;
   const ai = Number(horse.fundamentalProbability);
   const market = Number(horse.marketProbability);
   if (!hasOdds(horse.odds) || !Number.isFinite(ai) || !Number.isFinite(market)) return null;

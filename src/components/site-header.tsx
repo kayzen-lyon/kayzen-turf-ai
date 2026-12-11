@@ -81,7 +81,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b border-white/10 bg-surface-inv transition-shadow duration-200 ${
+      className={`kz-on-dark sticky top-0 z-50 border-b border-white/10 bg-surface-inv transition-shadow duration-200 ${
         scrolled ? "shadow-lg shadow-black/20 backdrop-blur-sm" : ""
       }`}
     >
@@ -97,13 +97,15 @@ export function SiteHeader() {
               marque ferait lire deux fois la même chose au lecteur d'écran.
               `priority` parce que la marque est visible d'emblée sur toutes les
               pages — la laisser en chargement différé la ferait apparaître après
-              le premier rendu. */}
+              le premier rendu. Fichier déjà réduit (210 px, WebP, quelques Ko) :
+              `unoptimized` évite une transformation d'image par taille. */}
           <Image
-            src="/brand/kayzen-turf-mark.png"
+            src="/brand/kayzen-turf-mark-sm.webp"
             alt=""
             width={62}
             height={36}
             priority
+            unoptimized
             className="h-9 w-auto shrink-0 transition-transform duration-200 hover:scale-105"
           />
           {/* amélioration #15 — logo texte masqué quand scrolled sur mobile */}

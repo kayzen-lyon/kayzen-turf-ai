@@ -23,7 +23,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Navigation rapide"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-surface-inv pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+      className="kz-on-dark fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-surface-inv pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {ITEMS.map(({ href, label, icon: Icon }) => {

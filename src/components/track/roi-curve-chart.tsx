@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import {
   DEFAULT_SERIES,
@@ -58,6 +59,8 @@ export function RoiCurveChart({ signals, period, title }: { signals: SeriesSigna
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${on ? "border-accent bg-accent-lo text-fg" : "border-border bg-surface text-muted hover:border-border-strong"}`}
               >
                 <input checked={on} className="sr-only" onChange={() => toggle(s.key)} type="checkbox" />
+                {/* L'état coché ne se lisait qu'à la couleur (WCAG 1.4.1). */}
+                {on && <Check aria-hidden="true" className="shrink-0" size={12} strokeWidth={3} />}
                 <svg aria-hidden="true" height="8" width="18">
                   <line stroke={colorOf.get(s.key)} strokeDasharray={REFERENCE_SERIES.has(s.key) ? "4 3" : undefined} strokeWidth="2.5" x1="0" x2="18" y1="4" y2="4" />
                 </svg>

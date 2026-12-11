@@ -87,7 +87,9 @@ export function LiveStatus({
       const response = await fetch(`/api/races/${encodeURIComponent(raceId)}/refresh`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ auto }),
+        // Date de la cote affichée : la route régénère la page si la base a
+        // plus récent (relu par la boucle planifiée entre-temps).
+        body: JSON.stringify({ auto, shownAt: lastObservation }),
       });
       const body = (await response.json().catch(() => ({}))) as Partial<RelaunchResult> & { error?: string };
       if (!response.ok) throw new Error(body.error ?? "Relance impossible");
@@ -108,7 +110,7 @@ export function LiveStatus({
     } finally {
       busy.current = false;
     }
-  }, [raceId, router, onStart, onDone]);
+  }, [raceId, lastObservation, router, onStart, onDone]);
 
   useEffect(() => {
     if (!open) return;

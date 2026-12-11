@@ -42,8 +42,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Identifiant de course invalide" }, { status: 400, headers: NO_STORE });
   }
   const parsed = schemaIdCourse.safeParse(id);
-  // Le corps `{ auto }` envoyé par la page n'est plus lu : clic ou relecture
-  // automatique, la page n'est régénérée que sur des données neuves.
+  // Du corps, seule la date de cote affichée par la page (`shownAt`) est lue :
+  // elle dit si la page en cache est plus ancienne que la base.
+  const shownAt = await lireDateAffichee(request);
   if (!parsed.success) return NextResponse.json({ error: "Identifiant de course invalide" }, { status: 400, headers: NO_STORE });
   if (!hasDatabase()) return NextResponse.json({ error: "Données indisponibles" }, { status: 503, headers: NO_STORE });
 
@@ -69,18 +70,41 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // que la page est vraiment en cache, ce chemin permettait à n'importe qui
     // de forcer des rendus complets, donc des lectures Neon. Le verrou en base
     // borne déjà les relectures à la cadence partagée.
+    //
+    // Mais la boucle planifiée relit aussi le PMU (toutes les 2 min près du
+    // départ) sans régénérer la page : le clic tombait alors sur le verrou
+    // (`skipped`) et la page restait jusqu'à 1 h en retard, alors que le
+    // visiteur lisait « analyse recalculée ». La page est donc aussi régénérée
+    // quand la base a des cotes plus récentes que celles qu'elle affiche.
+    const [{ odds_refreshed_at }] = (await getSql()`
+      select odds_refreshed_at from races where id = ${raceId}
+    `) as Array<{ odds_refreshed_at: string | null }>;
+    const enBase = odds_refreshed_at ? new Date(odds_refreshed_at).getTime() : NaN;
+    const pageEnRetard = Number.isFinite(enBase) && (shownAt === null || enBase > shownAt + 1_000);
     const now = Date.now();
-    if (outcome.status === "refreshed" && now - (lastRevalidation.get(raceId) ?? 0) > REVALIDATE_GAP_MS) {
+    if (
+      (outcome.status === "refreshed" || pageEnRetard) &&
+      now - (lastRevalidation.get(raceId) ?? 0) > REVALIDATE_GAP_MS
+    ) {
       lastRevalidation.set(raceId, now);
       if (lastRevalidation.size > 500) lastRevalidation.clear();
       revalidatePath(`/races/${raceId}`);
     }
-    const [{ odds_refreshed_at }] = (await getSql()`
-      select odds_refreshed_at from races where id = ${raceId}
-    `) as Array<{ odds_refreshed_at: string | null }>;
     return NextResponse.json({ ...outcome, oddsRefreshedAt: odds_refreshed_at }, { headers: NO_STORE });
   } catch (cause) {
     console.error("POST /api/races/%s/refresh", raceId, cause instanceof Error ? cause.message : cause);
     return NextResponse.json({ error: "Le PMU ne répond pas, réessayez dans un instant." }, { status: 502, headers: NO_STORE });
+  }
+}
+
+/** Date (ms) de la cote affichée par la page, `null` si absente ou illisible. */
+async function lireDateAffichee(request: Request): Promise<number | null> {
+  try {
+    const body = (await request.json()) as { shownAt?: unknown };
+    if (typeof body?.shownAt !== "string" || body.shownAt.length > 40) return null;
+    const ms = Date.parse(body.shownAt);
+    return Number.isFinite(ms) ? ms : null;
+  } catch {
+    return null;
   }
 }

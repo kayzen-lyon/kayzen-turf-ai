@@ -104,13 +104,14 @@ export default function MethodePage() {
             </p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] text-left text-xs">
+                <caption className="sr-only">Précision de l&apos;IA par discipline sur les courses jamais vues, comparée au hasard et au marché</caption>
                 <thead>
                   <tr className="border-b border-border text-[10px] uppercase tracking-widest text-muted">
-                    <th className="py-2">Discipline</th>
-                    <th className="py-2 text-right">Courses mesurées</th>
-                    <th className="py-2 text-right">Hasard</th>
-                    <th className="py-2 text-right">IA</th>
-                    <th className="py-2 text-right">Marché (cote finale)</th>
+                    <th className="py-2" scope="col">Discipline</th>
+                    <th className="py-2 text-right" scope="col">Courses mesurées</th>
+                    <th className="py-2 text-right" scope="col">Hasard</th>
+                    <th className="py-2 text-right" scope="col">IA</th>
+                    <th className="py-2 text-right" scope="col">Marché (cote finale)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-fg">

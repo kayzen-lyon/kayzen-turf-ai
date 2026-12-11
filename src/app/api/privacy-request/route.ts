@@ -31,6 +31,14 @@ const FENETRE_MS = 10 * 60_000;
  */
 const DEMANDES_MAX_PAR_EMAIL_24H = 3;
 
+/**
+ * Plafond global par heure, toutes adresses confondues. Les deux plafonds
+ * ci-dessus se contournent en changeant d'IP et d'email à chaque appel : sans
+ * borne globale, un script pouvait remplir la base Neon (512 Mo), ce qui
+ * bloquait toutes les écritures du site. Bien au-dessus du flux réel.
+ */
+const DEMANDES_MAX_GLOBAL_1H = 30;
+
 const schemaDemande = z.object({
   email: z.email("Adresse email invalide").max(254),
   requestType: z.enum([
@@ -129,6 +137,22 @@ export async function POST(request: Request) {
 
   try {
     const sql = getSql();
+
+    const [globales] = await sql`
+      select count(*)::int as n
+      from privacy_requests
+      where created_at > now() - interval '1 hour'
+    `;
+    if ((globales?.n ?? 0) >= DEMANDES_MAX_GLOBAL_1H) {
+      return NextResponse.json(
+        {
+          error:
+            "Le formulaire reçoit trop de demandes en ce moment. Adressez votre demande par email pour qu'elle soit prise en compte.",
+          contact: COMPANY.email,
+        },
+        { status: 429, headers: { "Retry-After": "3600", "Cache-Control": "no-store" } },
+      );
+    }
 
     const [recentes] = await sql`
       select count(*)::int as n

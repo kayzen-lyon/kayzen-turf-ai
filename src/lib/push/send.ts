@@ -200,14 +200,57 @@ async function scratchTargets(raceId: string, horseIds: string[]): Promise<Targe
 }
 
 /**
- * Envoie les alertes dues. `scratched` : chevaux retirés pendant ce passage,
- * par course, avec leur numéro (l'engagement n'existe plus en base).
+ * Alertes de non-partant encore dues, lues dans `scratches` (le retrait y est
+ * consigné dans la même instruction que la suppression de l'engagement).
+ *
+ * La liste des retraits ne vivait qu'en mémoire, le temps d'un passage : si
+ * l'envoi échouait (base momentanément indisponible), plus rien ne permettait
+ * de retrouver le retrait au passage suivant et l'alerte était perdue. Seules
+ * les courses pas encore parties et les retraits des 12 dernières heures sont
+ * repris, pour ne jamais prévenir d'un retrait sans intérêt.
+ */
+async function pendingScratchTargets(): Promise<Target[]> {
+  return (await getSql().query(
+    `select s.id as subscription_id, s.endpoint, s.p256dh, s.auth,
+            r.id as race_id, h.id as horse_id, h.name as horse_name,
+            sc.number,
+            null::float8 as odds, r.reunion_number, r.course_number, r.start_time, rc.name as racecourse,
+            (extract(epoch from (((r.race_date + replace(r.start_time, 'h', ':')::time) at time zone 'Europe/Paris') - now())) / 60)::float8 as minutes_to_start,
+            null::jsonb as payload
+       from scratches sc
+       join races r on r.id = sc.race_id
+       join horses h on h.id = sc.horse_id
+       join push_subscriptions s on s.horse_ids @> array[sc.horse_id]
+       left join racecourses rc on rc.id = r.racecourse_id
+      where sc.scratched_at > now() - interval '12 hours'
+        and r.start_time ~ '^\\d{1,2}[:h]\\d{2}$'
+        and ((r.race_date + replace(r.start_time, 'h', ':')::time) at time zone 'Europe/Paris') > now()
+        and not exists (
+          select 1 from push_deliveries d
+           where d.subscription_id = s.id and d.race_id = r.id and d.horse_id = sc.horse_id and d.kind = 'non-partant')`,
+  )) as Target[];
+}
+
+/**
+ * Envoie les alertes dues. `scratched` (chevaux retirés pendant ce passage)
+ * ne sert plus que de repli si la table `scratches` n'existe pas encore.
  */
 export async function sendPushAlerts(scratched: Array<{ raceId: string; horses: Array<{ horseId: string; number: number }> }> = []) {
   if (!pushConfigured()) return { sent: 0 };
   let sent = 0;
 
-  for (const race of scratched) {
+  let pending: Target[] | null = null;
+  try {
+    pending = await pendingScratchTargets();
+  } catch (error) {
+    // 42P01 : schéma antérieur à la table `scratches`.
+    if ((error as { code?: string }).code !== "42P01") throw error;
+  }
+  for (const target of pending ?? []) {
+    if (await deliver(target, "non-partant", scratchNotification(target))) sent += 1;
+  }
+
+  for (const race of pending ? [] : scratched) {
     const numbers = new Map(race.horses.map((h) => [h.horseId, h.number]));
     for (const target of await scratchTargets(race.raceId, [...numbers.keys()])) {
       target.number = numbers.get(target.horse_id) ?? target.number;

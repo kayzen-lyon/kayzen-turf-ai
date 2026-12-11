@@ -215,13 +215,14 @@ export function TrackRecordBody({ report }: { report: Report }) {
         <Section intro={<p>Chevaux à 10/1 et plus, selon le rapport entre la probabilité de l&apos;IA et celle du marché (période complète).</p>} title="Grosses cotes : l'avis de l'IA a-t-il de la valeur ?">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm">
+              <caption className="sr-only">Grosses cotes : résultats selon l&apos;avis de l&apos;IA face au marché</caption>
               <thead>
                 <tr className="border-b border-border text-[10px] font-bold uppercase tracking-widest text-muted">
-                  <th className="py-2">Groupe</th>
-                  <th className="py-2 text-right">Chevaux</th>
-                  <th className="py-2 text-right">Gagnants</th>
-                  <th className="py-2 text-right">ROI gagnant</th>
-                  <th className="py-2 text-right">ROI placé</th>
+                  <th className="py-2" scope="col">Groupe</th>
+                  <th className="py-2 text-right" scope="col">Chevaux</th>
+                  <th className="py-2 text-right" scope="col">Gagnants</th>
+                  <th className="py-2 text-right" scope="col">ROI gagnant</th>
+                  <th className="py-2 text-right" scope="col">ROI placé</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

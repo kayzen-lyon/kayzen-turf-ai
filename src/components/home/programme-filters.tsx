@@ -63,7 +63,7 @@ export function ProgrammeFilters({ disciplineFilter, onDiscipline, valueBetsOnly
         </button>
         <span className="hidden text-sm text-muted sm:inline">{strategy}</span>
       </div>
-      <div className="relative flex items-center gap-2 rounded-xl border border-border bg-surface-sub px-3 py-2 text-sm sm:min-w-[220px]" role="search">
+      <div className="relative flex items-center gap-2 rounded-xl border border-muted bg-surface-sub px-3 py-2 text-sm focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus sm:min-w-[220px]" role="search">
         <Search size={14} className="shrink-0 text-muted" />
         <label className="sr-only" htmlFor="race-search">Filtrer les courses</label>
         <input

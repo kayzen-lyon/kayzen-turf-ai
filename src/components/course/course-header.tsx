@@ -83,7 +83,7 @@ export function CourseHeader({
             <span className="flex items-center gap-2 font-bold text-accent-text">
               <Clock3 aria-hidden="true" size={18} />
               Départ {race.startTime}
-              <Countdown relativeDay={race.relativeDay} startTime={race.startTime} />
+              <Countdown raceDate={race.raceDate} startTime={race.startTime} />
             </span>
             <ShareButton name={race.name} programCode={race.programCode} />
           </div>

@@ -5,9 +5,9 @@ import { raceCards, valueBets } from "@/lib/mock-data";
 import { computeHorseHistory, fetchHorseHistories, type HorseHistory, type SqlTag } from "@/lib/fundamental/history";
 import { fundamentalFeatureNames, fundamentalProbabilities } from "@/lib/fundamental/model";
 import type { MarketHistory } from "@/lib/market";
-import { calibrateField } from "@/lib/probability";
+import { calibrateField, refreshEdges } from "@/lib/probability";
 import { minutesToStart } from "@/lib/race-status";
-import { VALUE_EDGE_THRESHOLD } from "@/lib/value-signal";
+import { valueEdge } from "@/lib/value-signal";
 import { parseOddsSource } from "@/lib/odds-freshness";
 import { connectionStatsAt, raceHasStarted } from "@/lib/point-in-time";
 import type { BetOffer, Confidence, HorsePrediction, RaceAnalysis } from "@/lib/types";
@@ -158,9 +158,15 @@ export async function getRaces(filters?: { date?: string | null; day?: string | 
   if (!hasDatabase()) return loadRaces(filters);
   const today = dateForRelativeDay("today");
   const date = filters?.date ?? (filters?.day ? dateForRelativeDay(filters.day) : null);
-  if (date) return loadDayCached(date, today);
+  if (date) return withCurrentEdges(await loadDayCached(date, today));
   const days = ["yesterday", "today", "tomorrow"].map(dateForRelativeDay).filter((d): d is string => Boolean(d));
-  return (await Promise.all(days.map((d) => loadDayCached(d, today)))).flat();
+  return withCurrentEdges((await Promise.all(days.map((d) => loadDayCached(d, today)))).flat());
+}
+
+/** Le cache garde les espérances de l'heure où il s'est rempli : on les relit au délai courant. */
+function withCurrentEdges(races: RaceAnalysis[]): RaceAnalysis[] {
+  const now = new Date();
+  return races.map((race) => ({ ...race, horses: refreshEdges(race.horses, minutesToStart(race, now)) }));
 }
 
 async function loadRaces(filters?: { date?: string | null; day?: string | null }) {
@@ -422,9 +428,22 @@ export async function getPredictions() {
 export async function getValueBets() {
   if (!hasDatabase()) return valueBets;
 
-  const predictions = await getPredictions();
-  return predictions
-    .filter((horse) => horse.valueIndex > VALUE_EDGE_THRESHOLD || (horse.odds >= 6 && horse.top3Probability >= 18))
+  // Même règle que le site (`valueEdge`) : cote publiée, à 30 min du départ
+  // ou moins, espérance au départ au-dessus du seuil. L'ancien filtre lisait
+  // hier, aujourd'hui et demain sans regarder l'heure, et acceptait aussi
+  // « cote ≥ 6 et top 3 ≥ 18 % », qui laissait passer des espérances négatives.
+  const now = new Date();
+  const races = await getRaces({ day: "today" });
+  return races
+    .flatMap((race) => {
+      const minutes = minutesToStart(race, now);
+      return probableArrival(race.horses, raceToContext(race)).flatMap((horse, index) => {
+        const edge = valueEdge(horse, minutes);
+        return edge == null
+          ? []
+          : [{ ...horse, valueIndex: edge, raceId: race.id, raceName: race.name, arrivalRank: index + 1 }];
+      });
+    })
     .sort((a, b) => b.valueIndex - a.valueIndex || a.arrivalRank - b.arrivalRank);
 }
 

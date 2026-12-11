@@ -29,14 +29,14 @@ const LEGAL_LINKS = [
 export function SiteFooter() {
   return (
     /* amélioration #19 — footer sombre pour mieux trancher avec le contenu */
-    <footer className="border-t border-border bg-surface-inv/95">
+    <footer className="kz-on-dark border-t border-border bg-surface-inv/95">
       <div className="mx-auto max-w-[1480px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr]">
 
           {/* Brand block */}
           <div>
             <div className="flex items-center gap-3">
-              <Image src="/brand/kayzen-turf-mark.png" alt="" width={69} height={40} className="h-10 w-auto shrink-0" />
+              <Image src="/brand/kayzen-turf-mark-sm.webp" alt="" width={69} height={40} unoptimized className="h-10 w-auto shrink-0" />
               <div>
                 <p className="font-display text-base font-bold leading-tight text-white">Kayzen Turf</p>
                 <p className="text-[11px] font-medium uppercase tracking-widest text-white/75">Prédictions · Analyses · Suivi</p>

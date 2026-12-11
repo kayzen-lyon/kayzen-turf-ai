@@ -33,13 +33,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const statiques: MetadataRoute.Sitemap = [
     { url: base,                            lastModified: now,  changeFrequency: "daily",   priority: 1.0 },
     { url: `${base}/pronostics`,            lastModified: now,  changeFrequency: "daily",   priority: 0.9 },
+    { url: `${base}/pronostics/demain`,     lastModified: now,  changeFrequency: "daily",   priority: 0.7 },
     { url: `${base}/direct`,                lastModified: now,  changeFrequency: "hourly",  priority: 0.7 },
     { url: `${base}/tarifs`,                lastModified: fixe, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/methode`,               lastModified: fixe, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/track-record`,          lastModified: now,  changeFrequency: "daily",   priority: 0.8 },
     { url: `${base}/lexique`,               lastModified: fixe, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/nouveautes`,            lastModified: CHANGELOG[0]?.date ?? fixe, changeFrequency: "weekly", priority: 0.5 },
-    { url: `${base}/etat`,                  lastModified: now,  changeFrequency: "hourly",  priority: 0.3 },
+    { url: `${base}/etat`,                                      changeFrequency: "hourly",  priority: 0.3 },
     { url: `${base}/jeu-responsable`,       lastModified: fixe, changeFrequency: "yearly",  priority: 0.4 },
     { url: `${base}/mentions-legales`,      lastModified: fixe, changeFrequency: "yearly",  priority: 0.3 },
     { url: `${base}/cgu`,                   lastModified: fixe, changeFrequency: "yearly",  priority: 0.3 },
@@ -58,12 +59,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getRaces({ day: "today" }),
       getRaces({ day: "tomorrow" }),
     ]);
-    courses = [...aujourdhui, ...demain].map((race) => ({
-      url: `${base}/races/${encodeURIComponent(race.id)}`,
-      lastModified: now,
-      changeFrequency: "hourly" as const,
-      priority: 0.8,
-    }));
+    // La page « forme » de chaque course a son propre canonical : elle doit
+    // aussi être déclarée, sinon elle n'est découverte que par les liens.
+    courses = [...aujourdhui, ...demain].flatMap((race) => {
+      const chemin = `${base}/races/${encodeURIComponent(race.id)}`;
+      return [
+        { url: chemin, lastModified: now, changeFrequency: "hourly" as const, priority: 0.8 },
+        { url: `${chemin}/forme`, lastModified: now, changeFrequency: "daily" as const, priority: 0.5 },
+      ];
+    });
   } catch {
     // Une panne base doit dégrader le sitemap, pas casser le build.
   }

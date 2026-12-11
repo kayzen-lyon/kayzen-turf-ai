@@ -51,7 +51,7 @@ export function ConfrontScatter({ rows, selectedNumber, onSelect }: { rows: Hors
         <text fill="var(--muted)" fontSize="10" textAnchor="middle" transform={`translate(10 ${(y(0) + y(max)) / 2}) rotate(-90)`}>Marché (%)</text>
         {points.map((r) => {
           const selected = r.horse.number === selectedNumber;
-          const cls = r.stance ? STANCE_DOT_STYLES[r.stance] : "fill-border-strong";
+          const cls = r.stance ? STANCE_DOT_STYLES[r.stance] : "fill-gray-600 dark:fill-gray-400";
           return (
             <g
               key={r.horse.id}
@@ -79,7 +79,7 @@ export function ConfrontScatter({ rows, selectedNumber, onSelect }: { rows: Hors
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <svg aria-hidden="true" height="10" width="10"><circle className="fill-border-strong" cx="5" cy="5" r="5" /></svg>
+          <svg aria-hidden="true" height="10" width="10"><circle className="fill-gray-600 dark:fill-gray-400" cx="5" cy="5" r="5" /></svg>
           Non classé
         </span>
         <span>Diagonale : avis égaux · sous elle, l&apos;IA l&apos;estime plus que le marché.</span>

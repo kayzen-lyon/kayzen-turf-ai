@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Timer } from "lucide-react";
-import { formaterCompteARebours, secondesAvantDepart } from "@/lib/paris-time";
+import { formaterCompteARebours, instantDepart } from "@/lib/paris-time";
+
+/** Au-delà, pas de décompte : il ne concerne que la course du jour. */
+const HORIZON_SECONDES = 18 * 3600;
 
 /**
  * Compte à rebours avant le départ.
@@ -19,18 +22,24 @@ import { formaterCompteARebours, secondesAvantDepart } from "@/lib/paris-time";
  * Le calcul passe par `secondesAvantDepart`, qui raisonne à l'heure de Paris.
  * L'ancienne version faisait `race_t.setHours(h, m)` sur une date locale : un
  * visiteur hors du fuseau français voyait un décompte faux de plusieurs heures.
+ *
+ * Le calcul part de la date ET de l'heure de la course, côté navigateur. Il
+ * s'appuyait sur `relativeDay`, calculé au rendu serveur puis figé dans la page
+ * en cache (1 h) : après minuit, une course de la veille restait « du jour » et
+ * affichait « Départ dans 20h40 » alors qu'elle était déjà courue.
  */
 export function Countdown({
-  relativeDay,
+  raceDate,
   startTime,
 }: {
-  relativeDay: string;
+  raceDate: string;
   startTime: string;
 }) {
   const [restant, setRestant] = useState<string | null>(null);
 
   useEffect(() => {
-    if (relativeDay !== "today") return;
+    const depart = instantDepart(raceDate, startTime);
+    if (!depart) return;
 
     // Un `setTimeout` qui se replanifie, plutôt qu'un `setInterval` : une fois
     // le départ passé, il cesse de lui-même au lieu de tourner jusqu'à la
@@ -38,17 +47,18 @@ export function Countdown({
     let minuteur: ReturnType<typeof setTimeout> | undefined;
 
     function programmer() {
-      const secondes = secondesAvantDepart(startTime);
-      setRestant(secondes === null ? null : formaterCompteARebours(secondes));
-      if (secondes === null) return;
+      const secondes = Math.floor((depart!.getTime() - Date.now()) / 1_000);
+      const affichable = secondes > 0 && secondes <= HORIZON_SECONDES;
+      setRestant(affichable ? formaterCompteARebours(secondes) : null);
+      if (secondes <= 0) return;
       minuteur = setTimeout(programmer, 1_000);
     }
 
     programmer();
     return () => clearTimeout(minuteur);
-  }, [relativeDay, startTime]);
+  }, [raceDate, startTime]);
 
-  if (relativeDay !== "today" || !restant) return null;
+  if (!restant) return null;
 
   return (
     // `text-cta` donnait #1eb854 sur un fond quasi blanc, soit 2,4:1 — sous le

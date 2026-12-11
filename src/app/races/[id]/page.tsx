@@ -211,7 +211,7 @@ export default async function RacePage({ params }: RacePageProps) {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
     "@id": `${SITE_URL}/races/${encodeURIComponent(race.id)}`,
-    name: `${race.programCode} ${race.name}`,
+    name: `${race.programCode} ${properName(race.name)}`,
     startDate: `${race.raceDate}T${race.startTime.replace("h", ":")}:00${decalageParis(race.raceDate)}`,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",

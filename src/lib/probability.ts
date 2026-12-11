@@ -402,7 +402,10 @@ export function calibrateField(horses: HorsePrediction[], options: CalibrationOp
   // Peloton d'un seul partant : la normalisation n'a pas de sens.
   if (horses.length === 1) {
     const h = horses[0];
-    return [{ ...h, marketProbability: 100, valueRatio: 1, winProbability: 100, top3Probability: 100, top5Probability: 100 }];
+    // Les champs dérivés sont réécrits comme pour un peloton normal : sinon
+    // les valeurs brutes de l'import (non normalisées) restaient en place.
+    const edge = round1(clamp(expectedValueAtStart(h.odds, options.minutesToStart, 100) ?? 0, -95, 400));
+    return [{ ...h, marketProbability: 100, valueRatio: 1, winProbability: 100, top3Probability: 100, top5Probability: 100, fairOdds: 1.01, marketEdge: edge, valueIndex: edge }];
   }
 
   const market = devig(horses.map((h) => h.odds));
@@ -449,5 +452,26 @@ export function calibrateField(horses: HorsePrediction[], options: CalibrationOp
       marketProbability: round1(marketPct),
       valueRatio: round2(ratio),
     };
+  });
+}
+
+/**
+ * Espérance recalculée pour un autre délai au départ, sans toucher aux
+ * probabilités (qui, elles, ne dépendent pas de l'heure).
+ *
+ * `calibrateField` lit l'espérance à la cote finale attendue, qui dépend des
+ * minutes restantes. Appelé au remplissage du cache (10 min), il figeait ce
+ * délai : une course lue à 25 min du départ gardait l'espérance calculée à 40.
+ * Les lecteurs du cache réappliquent donc le délai courant.
+ */
+export function refreshEdges<T extends { odds: number; winProbability: number; marketEdge: number; valueIndex: number }>(
+  horses: T[],
+  minutesToStart: number | null,
+): T[] {
+  return horses.map((horse) => {
+    const edge = expectedValueAtStart(horse.odds, minutesToStart, horse.winProbability);
+    if (edge == null) return horse;
+    const value = round1(clamp(edge, -95, 400));
+    return value === horse.valueIndex && value === horse.marketEdge ? horse : { ...horse, marketEdge: value, valueIndex: value };
   });
 }

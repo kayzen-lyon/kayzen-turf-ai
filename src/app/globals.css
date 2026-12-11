@@ -164,6 +164,13 @@
     scroll-behavior: smooth;
     /* amélioration #28 — évite le saut de layout quand la scrollbar apparaît */
     scrollbar-gutter: stable;
+    /* L'en-tête et le sommaire collants, et la barre de navigation fixée en
+       bas sur mobile, masquaient l'élément focalisé au clavier (WCAG 2.4.11). */
+    scroll-padding-top: 8rem;
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 1024px) {
+    html { scroll-padding-bottom: 1rem; }
   }
 
   body {
@@ -204,6 +211,11 @@
   [tabindex]:focus-visible {
     outline: 3px solid var(--focus);
   }
+
+  /* Zones à fond vert très sombre (en-tête, barre mobile, pied de page,
+     bandeau du programme) : le vert de focus n'y faisait que 2,2 à 2,5:1,
+     sous le minimum de 3:1 (WCAG 1.4.11). Le blanc y dépasse 13:1. */
+  .kz-on-dark { --focus: #ffffff; }
 }
 
 /* ─── Skip link ──────────────────────────────────────────────────── */

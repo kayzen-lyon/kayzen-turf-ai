@@ -1,27 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowLeft, Timer } from "lucide-react";
-import { AllOddsChart } from "@/components/course/all-odds-chart";
 import { AnalysisReport } from "@/components/course/analysis-report";
 import { ArrivalRecap } from "@/components/course/arrival-recap";
 import { CourseHeader } from "@/components/course/course-header";
 import { FieldTable } from "@/components/course/field-table";
-import { HorseCompare } from "@/components/course/horse-compare";
 import { HorseSheet } from "@/components/course/horse-sheet";
 import { OddsFlashProvider, TabCountdown } from "@/components/course/live-extras";
 import type { RelaunchResult } from "@/components/course/live-status";
-import { MagicSquarePanel } from "@/components/course/magic-square";
 import { MarketPanel } from "@/components/course/market-panel";
 import { NonRunners } from "@/components/course/non-runners";
 import { SectionNavBar, SectionNavRail } from "@/components/course/section-nav";
-import { PressPanel } from "@/components/course/press-panel";
-import { OperatorBoardsPanel } from "@/components/course/operator-boards";
 import { SurprisePanel } from "@/components/course/surprise-panel";
 import { PostRacePanel, SimulationPanel } from "@/components/course/side-panels";
 import { TicketShare } from "@/components/course/ticket-share";
-import { TicketTools } from "@/components/course/tools";
 import { VerdictBanner } from "@/components/course/verdict-banner";
 import { VisitChanges } from "@/components/course/visit-changes";
 import { RaceSelectionPanel } from "@/components/race-selection";
@@ -38,6 +33,16 @@ import type { RaceIndexItem } from "@/lib/race-navigation";
 import type { SignalRecord } from "@/lib/race-repository";
 import { buildSelection } from "@/lib/selection";
 import type { RaceAnalysis } from "@/lib/types";
+
+/* Panneaux secondaires, sous la ligne de flottaison : chargés dans des
+   morceaux JS séparés pour alléger le premier chargement de la page course
+   (toujours rendus côté serveur, le HTML ne change pas). */
+const AllOddsChart = dynamic(() => import("@/components/course/all-odds-chart").then((m) => m.AllOddsChart));
+const HorseCompare = dynamic(() => import("@/components/course/horse-compare").then((m) => m.HorseCompare));
+const MagicSquarePanel = dynamic(() => import("@/components/course/magic-square").then((m) => m.MagicSquarePanel));
+const OperatorBoardsPanel = dynamic(() => import("@/components/course/operator-boards").then((m) => m.OperatorBoardsPanel));
+const PressPanel = dynamic(() => import("@/components/course/press-panel").then((m) => m.PressPanel));
+const TicketTools = dynamic(() => import("@/components/course/tools").then((m) => m.TicketTools));
 
 /**
  * PAGE COURSE — le verdict d'abord, le détail à la demande.

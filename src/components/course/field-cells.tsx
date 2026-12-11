@@ -19,8 +19,8 @@ export const STANCE_STYLES: Record<Stance, string> = {
 /** Mêmes teintes que les pastilles, pour les points du nuage IA × marché. */
 export const STANCE_DOT_STYLES: Record<Stance, string> = {
   accord: "fill-purple-600 dark:fill-purple-400",
-  ia: "fill-sky-600 dark:fill-sky-400",
-  marche: "fill-emerald-600 dark:fill-emerald-400",
+  ia: "fill-sky-700 dark:fill-sky-400",
+  marche: "fill-emerald-700 dark:fill-emerald-400",
 };
 
 export const STANCE_HINTS: Record<Stance, string> = {

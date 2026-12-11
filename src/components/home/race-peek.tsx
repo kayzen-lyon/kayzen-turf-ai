@@ -13,7 +13,9 @@ import type { RaceAnalysis } from "@/lib/types";
  * APERÇU AU SURVOL — Top 3 de l'IA et écart IA / marché d'une course, sans quitter
  * l'accueil. S'ouvre au survol à la souris (après un court délai) et au focus
  * clavier ; Échap, la sortie du pointeur, la perte du focus ou le défilement
- * le referment. La bulle n'est pas interactive (`role="tooltip"`) : le lien
+ * le referment. La sortie du pointeur referme après un court délai, annulé si
+ * le pointeur passe sur la bulle : on peut ainsi la survoler pour la lire,
+ * notamment avec une loupe d'écran (WCAG 1.4.13). La bulle n'est pas interactive (`role="tooltip"`) : le lien
  * reste la seule cible, et l'aperçu lui est relié par `aria-describedby`.
  * Au toucher, rien ne s'ouvre : le lien navigue directement.
  */
@@ -21,6 +23,7 @@ import type { RaceAnalysis } from "@/lib/types";
 const WIDTH = 288;
 const GAP = 8;
 const OPEN_DELAY = 250;
+const CLOSE_DELAY = 150;
 
 type Open = { race: RaceAnalysis; top: number; left: number; above: boolean; width: number };
 
@@ -55,6 +58,13 @@ export function useRacePeek() {
     };
   }, [open, close]);
 
+  const closeSoon = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(null), CLOSE_DELAY);
+  }, []);
+
+  const keepOpen = useCallback(() => clearTimeout(timer.current), []);
+
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const peekProps = useCallback((race: RaceAnalysis) => ({
@@ -65,28 +75,40 @@ export function useRacePeek() {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setOpen(place(race, el)), OPEN_DELAY);
     },
-    onPointerLeave: close,
+    onPointerLeave: closeSoon,
     onFocus: (e: FocusEvent<HTMLElement>) => {
       clearTimeout(timer.current);
       setOpen(place(race, e.currentTarget));
     },
     onBlur: close,
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => { if (e.key === "Escape") close(); },
-  }), [open, id, close]);
+  }), [open, id, close, closeSoon]);
 
-  const popover = open ? <PeekBubble id={id} open={open} /> : null;
+  const popover = open ? <PeekBubble id={id} onPointerEnter={keepOpen} onPointerLeave={closeSoon} open={open} /> : null;
   return { peekProps, popover };
 }
 
-function PeekBubble({ id, open }: { id: string; open: Open }) {
+function PeekBubble({
+  id,
+  open,
+  onPointerEnter,
+  onPointerLeave,
+}: {
+  id: string;
+  open: Open;
+  onPointerEnter: () => void;
+  onPointerLeave: () => void;
+}) {
   const peek = useMemo(() => racePeek(open.race), [open.race]);
   const style = open.above
     ? { bottom: open.top, left: open.left, width: open.width }
     : { top: open.top, left: open.left, width: open.width };
   return createPortal(
     <div
-      className="pointer-events-none fixed z-[60] rounded-xl border border-border bg-surface p-3 text-left shadow-lg"
+      className="fixed z-[60] rounded-xl border border-border bg-surface p-3 text-left shadow-lg"
       id={id}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       role="tooltip"
       style={style}
     >

@@ -53,6 +53,14 @@ const nextConfig: NextConfig = {
       { source: "/kz-score", destination: "/methode", permanent: true },
       { source: "/prono-score", destination: "/methode", permanent: true },
       { source: "/techniques-prediction", destination: "/methode", permanent: true },
+      // Les jours de /pronostics passaient par `?jour=` (page dynamique) : les
+      // anciennes adresses partagées ou indexées mènent au nouveau segment.
+      {
+        source: "/pronostics",
+        has: [{ type: "query", key: "jour", value: "(?<j>hier|demain)" }],
+        destination: "/pronostics/:j",
+        permanent: true,
+      },
     ];
   },
   async headers() {

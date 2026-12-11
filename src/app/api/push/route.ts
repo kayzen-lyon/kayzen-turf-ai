@@ -46,6 +46,15 @@ const NO_STORE = { "Cache-Control": "no-store" };
  */
 const NEW_SUBSCRIPTIONS_PER_HOUR = 300;
 
+/**
+ * Nouveaux abonnements par adresse IP et par heure. Un visiteur n'active les
+ * alertes qu'une fois par navigateur ; sans cette borne, une seule source
+ * pouvait consommer à elle seule le plafond global et bloquer les vraies
+ * activations. Compteur en mémoire : rien n'est stocké (la politique de
+ * confidentialité exclut toute conservation de l'adresse IP).
+ */
+const NEW_SUBSCRIPTIONS_PER_SOURCE_PER_HOUR = 3;
+
 function unavailable() {
   return NextResponse.json({ error: "Alertes momentanément indisponibles." }, { status: 503, headers: NO_STORE });
 }
@@ -79,6 +88,8 @@ export async function POST(request: Request) {
     const sql = getSql();
     const [known] = (await sql.query(`select 1 from push_subscriptions where endpoint = $1`, [subscription.endpoint])) as unknown[];
     if (!known) {
+      const source = limiterDebit(`push-new:${adresseAppelant(request)}`, NEW_SUBSCRIPTIONS_PER_SOURCE_PER_HOUR, 3_600_000);
+      if (!source.autorise) return reponseTropDeRequetes(source);
       const [{ n }] = (await sql.query(
         `select count(*)::int as n from push_subscriptions where created_at > now() - interval '1 hour'`,
       )) as Array<{ n: number }>;

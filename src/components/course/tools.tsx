@@ -431,7 +431,7 @@ export function TicketTools({
             <label className="flex items-center gap-2 text-xs font-bold text-muted">
               Budget €
               <input
-                className="h-9 w-24 rounded-xl border border-border bg-surface px-3 text-fg outline-none"
+                className="h-9 w-24 rounded-xl border border-muted bg-surface px-3 text-fg"
                 min={5}
                 onChange={(e) => setTicketBudget(Number(e.target.value))}
                 step={5}

@@ -105,6 +105,7 @@ export function OddsBandTable({ bands }: { bands: Report["oddsBands"] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] text-left text-sm">
+        <caption className="sr-only">Rapport réel / attendu par tranche de cote</caption>
         <thead>
           <tr className="border-b border-border">
             <th className={TH} scope="col">Cote de décision</th>
@@ -137,6 +138,7 @@ export function MonthlyLogLossTable({ months }: { months: Report["monthlyLogLoss
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] text-left text-sm">
+        <caption className="sr-only">Précision (log loss) mois par mois : marché, IA seule et pronostic affiché</caption>
         <thead>
           <tr className="border-b border-border">
             <th className={TH} scope="col">Mois</th>

@@ -33,7 +33,7 @@ export function ProgrammeHero({ races, programme, favCount, nowMs }: {
 
   return (
     <section aria-label="Programme PMU" className="pt-6 pb-4" id="programme">
-      <div className="relative overflow-hidden rounded-2xl" style={{ background: "linear-gradient(160deg, #0c2318 0%, #0f3022 50%, #0a1e14 100%)" }}>
+      <div className="kz-on-dark relative overflow-hidden rounded-2xl" style={{ background: "linear-gradient(160deg, #0c2318 0%, #0f3022 50%, #0a1e14 100%)" }}>
         {/* Motif diagonal fond */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.035]"
           style={{ backgroundImage: "repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%)", backgroundSize: "18px 18px" }} />

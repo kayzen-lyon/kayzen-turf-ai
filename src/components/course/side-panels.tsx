@@ -68,7 +68,7 @@ export function SimulationPanel({ row, race }: { row: HorseRow | null; race: Pic
       <label className="flex flex-col gap-1.5 text-xs font-bold text-muted">
         Mise (€)
         <input
-          className="h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-fg outline-none"
+          className="h-10 w-full rounded-xl border border-muted bg-surface px-3 text-sm text-fg"
           inputMode="decimal"
           min={1}
           onChange={(e) => setStakeInput(e.target.value)}

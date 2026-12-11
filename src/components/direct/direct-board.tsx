@@ -45,6 +45,15 @@ export function DirectBoard({ races }: { races: DirectRace[] }) {
   const live = useMemo(() => (now ? inDirectWindow(races, now) : []), [races, now]);
   const upcoming = now ? nextDirectRace(races, now) : null;
 
+  // Annonce pour lecteur d'écran (WCAG 4.1.3) : ne dépend que de la
+  // composition de la liste, pas des minutes, pour ne parler que lorsqu'une
+  // course entre dans la fenêtre ou en sort — jamais à chaque tic.
+  const announcement = useMemo(() => {
+    if (live.length === 0) return "Aucune course dans les 30 prochaines minutes.";
+    const list = live.map((r) => `${r.anchor} ${titleCase(r.racecourse)} à ${r.startTime}`).join(", ");
+    return `${live.length} course${live.length > 1 ? "s" : ""} dans les 30 prochaines minutes : ${list}.`;
+  }, [live]);
+
   // Titre d'onglet : « 3 min · R1C4 », pour suivre depuis un autre onglet.
   useEffect(() => {
     const first = live[0];
@@ -63,8 +72,18 @@ export function DirectBoard({ races }: { races: DirectRace[] }) {
     return <div className="h-40 animate-pulse rounded-2xl border border-border bg-surface" aria-hidden="true" />;
   }
 
+  const liveRegion = (
+    <p aria-live="polite" className="sr-only" role="status">
+      {announcement}
+    </p>
+  );
+
+  // Région rendue au même endroit dans les deux cas : remontée à chaque
+  // bascule liste ↔ vide, elle ne serait pas annoncée.
   if (live.length === 0) {
     return (
+      <>
+      {liveRegion}
       <EmptyState icon={CalendarClock} title="Aucune course dans les 30 prochaines minutes.">
         {upcoming ? (
           <p>
@@ -77,10 +96,13 @@ export function DirectBoard({ races }: { races: DirectRace[] }) {
           <p>Plus aucune course aujourd&apos;hui.</p>
         )}
       </EmptyState>
+      </>
     );
   }
 
   return (
+    <>
+    {liveRegion}
     <ol className="space-y-4" aria-label="Courses du direct">
       {live.map((race) => {
         const minutes = minutesToStart(race, now) ?? 0;
@@ -132,5 +154,6 @@ export function DirectBoard({ races }: { races: DirectRace[] }) {
         );
       })}
     </ol>
+    </>
   );
 }

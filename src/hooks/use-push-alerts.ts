@@ -120,15 +120,23 @@ export function usePushAlerts(horseIds: string[]) {
     try {
       const subscription = await currentSubscription();
       if (subscription) {
+        // Le désabonnement local passe en premier et ne dépend pas du réseau :
+        // un `fetch` en échec (hors ligne) sautait `unsubscribe()`, laissait
+        // l'abonnement actif et rejetait une promesse non gérée. Une fois
+        // l'adresse invalidée, le service de push répond 410 et la boucle
+        // d'envoi purge la ligne côté serveur.
+        const endpoint = subscription.endpoint;
+        await subscription.unsubscribe();
         await fetch("/api/push", {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoint: subscription.endpoint }),
-        });
-        await subscription.unsubscribe();
+          body: JSON.stringify({ endpoint }),
+        }).catch(() => undefined);
       }
-    } finally {
       setStatus("off");
+    } catch {
+      setError("Désactivation impossible pour le moment. Réessayez dans quelques minutes.");
+      setStatus((await currentSubscription().catch(() => null)) ? "on" : "off");
     }
   }, []);
 

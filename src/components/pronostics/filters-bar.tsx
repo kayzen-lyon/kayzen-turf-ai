@@ -62,7 +62,7 @@ export function FiltersBar({ races, prefs, now, shown, onChange, searchRef, help
             value={filters.query}
             onChange={(event) => setFilters({ query: event.target.value })}
             placeholder="Cheval, jockey, entraîneur, hippodrome…"
-            className="h-10 w-full rounded-xl border border-border bg-surface-sub pl-9 pr-9 text-sm text-fg placeholder:text-muted"
+            className="h-10 w-full rounded-xl border border-muted bg-surface-sub pl-9 pr-9 text-sm text-fg placeholder:text-muted"
           />
           {filters.query && (
             <button
