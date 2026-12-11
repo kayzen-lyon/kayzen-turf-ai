@@ -57,6 +57,8 @@ The app is ready for Neon Postgres through `DATABASE_URL`.
 - Runtime data access: `src/lib/race-repository.ts`
 - Retention policy: `docs/DATA_RETENTION_POLICY.md`
 
+In production the site connects with `DATABASE_URL_APP` when it is set: a restricted Postgres role (`app_web`) that can read everything but only write to the tables the site fills itself (privacy requests, push subscriptions, live odds refresh). `DATABASE_URL` keeps the owner role for imports and schema scripts.
+
 If `DATABASE_URL` is missing, the app falls back to the built-in mock dataset so development and Vercel previews keep working.
 
 Database stats:
