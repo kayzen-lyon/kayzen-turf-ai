@@ -71,6 +71,9 @@ export function FieldTable({
   const tracked = CONFRONT_SIGNALS.map((key) => signals?.get(key)).filter((s): s is SignalRecord => !!s && s.bets > 0);
   const compareFull = compare.length >= COMPARE_MAX;
   const span = columns.length + 3;
+  // Écart IA − marché : sans cote PMU, il n'existe pas encore. Le dire, plutôt
+  // qu'une colonne de tirets qui ressemble à une panne.
+  const gapPending = columns.some((c) => c.label === "Écart") && vm.rows.length > 0 && vm.rows.every((r) => r.market === null);
 
   return (
     <section className="mt-4 scroll-mt-32 overflow-hidden lg:scroll-mt-20 rounded-2xl border border-border bg-surface shadow-sm" aria-label="Partants" id="partants">
@@ -94,6 +97,12 @@ export function FieldTable({
       </div>
 
       <div id="tableau-partants" role="tabpanel" aria-labelledby={tabId(tab)}>
+        {gapPending && (
+          <p className="border-b border-border bg-warn-lo px-4 py-2.5 text-xs leading-5 text-warn sm:px-5" role="note">
+            Colonnes Marché et Écart vides : aucune cote PMU n&apos;est encore enregistrée pour cette course. Avant le départ, elles se
+            remplissent au relevé suivant (le matin, puis toutes les 15 minutes pendant les réunions).
+          </p>
+        )}
         {confrontView && <ConfrontScatter onSelect={onSelect} rows={vm.rows} selectedNumber={selectedNumber} />}
         <FieldCards
           columns={columns}

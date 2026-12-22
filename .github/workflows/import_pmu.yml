@@ -76,7 +76,12 @@ jobs:
         # le job : continue-on-error.
         continue-on-error: true
         timeout-minutes: 25
-        run: node scripts/import-press.mjs
+        # Le jour même (courses pas encore parties) ET le lendemain : GitHub lance
+        # ce job le soir avec des heures de retard ; relevé seulement pour « aujourd'hui »,
+        # le programme du lendemain restait sans presse (19, 20 et 21/12/2026).
+        run: |
+          node scripts/import-press.mjs --missing-only
+          node scripts/import-press.mjs --tomorrow
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 

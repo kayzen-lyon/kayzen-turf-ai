@@ -32,8 +32,11 @@ export function PressPanel({
   vm,
   signals,
   onSelect,
+  finished = false,
 }: {
   vm: CourseViewModel;
+  /** Course partie : plus aucune sélection ne sera relevée (jamais de relevé rétrospectif). */
+  finished?: boolean;
   signals: Map<string, SignalRecord>;
   onSelect: (number: number) => void;
 }) {
@@ -65,8 +68,9 @@ export function PressPanel({
 
       {sources.length === 0 ? (
         <p className="px-4 py-5 text-sm text-muted sm:px-5">
-          Les sélections des sites de pronostics ne sont pas encore disponibles pour cette course. Elles sont relevées le matin et
-          avant le départ.
+          {finished
+            ? "Aucune sélection de presse n'a été relevée avant le départ de cette course. Elles ne sont jamais relevées après coup."
+            : "Les sélections des sites de pronostics ne sont pas encore disponibles pour cette course. Elles sont relevées la veille au soir, puis le matin et en début d'après-midi."}
         </p>
       ) : (
         <>

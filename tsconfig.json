@@ -29,5 +29,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".claude", "playwright-report", "test-results"]
+  "exclude": ["node_modules", "workers", ".claude", "playwright-report", "test-results"]
 }

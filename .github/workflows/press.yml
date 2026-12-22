@@ -1,0 +1,51 @@
+name: Press selections
+
+# Sélections presse du jour (sites partenaires + pronostic presse PMU), en
+# complément de l'import du soir (import_pmu.yml), qui relève déjà le
+# lendemain. Ces passages rattrapent ce qui manque encore : un site qui publie
+# tard, une source en panne la veille. `--missing-only` : une course déjà
+# couverte par une source n'est pas redemandée.
+#
+# Dépôt public : les minutes d'Actions sont gratuites. GitHub peut retarder ces
+# passages de plusieurs heures ; trois créneaux par jour gardent au moins un
+# passage avant les courses de l'après-midi.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "10 6 * * *"
+    - cron: "40 9 * * *"
+    - cron: "10 13 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: press-selections
+  cancel-in-progress: false
+
+jobs:
+  press:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          DATABASE_URL: ""
+
+      - name: Import missing press selections (today)
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node scripts/import-press.mjs --missing-only

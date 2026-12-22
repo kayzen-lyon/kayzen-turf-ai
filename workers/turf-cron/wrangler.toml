@@ -1,0 +1,15 @@
+# Worker planifié de PronoTurf — voir index.js.
+# Déploiement : npx wrangler deploy (depuis ce dossier).
+name = "kayzen-turf-cron"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# Heures UTC : 08:00-21:45, soit 09:00-22:45 à Paris en hiver (10:00-23:45 en été).
+# Toutes les 15 minutes : cotes à jour au moins deux fois par demi-heure pendant
+# les réunions, sans tenir Neon éveillé la nuit.
+crons = ["*/15 8-21 * * *"]
+
+[observability]
+enabled = true

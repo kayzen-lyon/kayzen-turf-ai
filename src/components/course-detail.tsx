@@ -243,7 +243,7 @@ export function CourseDetail({ race, history = EMPTY_HISTORY, signals = NO_SIGNA
                   <SurprisePanel onSelect={select} selectedNumber={selected} signals={signalMap} vm={vm} />
                 </div>
                 <div className={SECTION_SCROLL} id="pronostiqueurs">
-                  <PressPanel onSelect={select} signals={signalMap} vm={vm} />
+                  <PressPanel finished={finished} onSelect={select} signals={signalMap} vm={vm} />
                 </div>
                 <FieldTable
                   compare={compare}

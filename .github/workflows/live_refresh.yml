@@ -2,6 +2,13 @@ name: Live refresh
 
 # Cotes, parts des enjeux et pronostics gelés des courses imminentes.
 #
+# DEPUIS LE 22/12/2026 : le rafraîchissement régulier est fait par le Worker
+# Cloudflare `kayzen-turf-cron` (workers/turf-cron), qui appelle
+# /api/cron/refresh toutes les 15 min pendant les réunions. GitHub lançait ce
+# passage avec jusqu'à 9 h de retard (21:15 UTC au lieu de 12:35 le 21/12),
+# après les courses : tout le programme restait « Cotes à venir ». Ce workflow
+# reste un filet manuel (workflow_dispatch) et quotidien.
+#
 # MODE ÉCONOMIE (depuis le 17/11/2026) : un seul passage par jour.
 #
 # La chaîne de boucles de 5 h 30 qui se relançaient elles-mêmes tournait

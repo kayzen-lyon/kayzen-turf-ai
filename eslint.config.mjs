@@ -7,7 +7,7 @@ const eslintConfig = [
   // Copies de travail des agents, rapports de tests et de Lighthouse : jamais
   // du code source du site.
   {
-    ignores: [".claude/**", "playwright-report/**", "test-results/**", ".lighthouseci/**", ".lighthouseci-reports/**", "next-env.d.ts"],
+    ignores: [".claude/**", "workers/**", "playwright-report/**", "test-results/**", ".lighthouseci/**", ".lighthouseci-reports/**", "next-env.d.ts"],
   },
 ];
 

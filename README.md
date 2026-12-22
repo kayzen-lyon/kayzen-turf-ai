@@ -67,6 +67,17 @@ Database stats:
 npm run db:stats
 ```
 
+## Rafraîchissement des cotes (Worker Cloudflare)
+
+Depuis le 22/12/2026, les cotes PMU, parts des mises, non-partants et pronostics gelés sont relus par la route protégée `GET /api/cron/refresh`, appelée toutes les 15 minutes de 08:00 à 21:45 UTC par le Worker Cloudflare `kayzen-turf-cron` (`workers/turf-cron`). GitHub Actions lançait le passage quotidien avec des heures de retard, après les courses.
+
+Le même secret doit être posé à deux endroits, jamais dans le code :
+
+1. Vercel → projet `kayzen-turf-ai` → Settings → Environment Variables → `CRON_SECRET` (Production), puis redéployer.
+2. Worker : `cd workers/turf-cron && npx wrangler deploy && npx wrangler secret put CRON_SECRET`.
+
+Sans `CRON_SECRET` côté Vercel, la route répond 503 et ne relit rien. Les sélections presse sont relevées par `import_pmu.yml` (jour même et lendemain) et `press.yml` (trois rattrapages par jour).
+
 ## Real Data Import
 
 Experimental PMU import:

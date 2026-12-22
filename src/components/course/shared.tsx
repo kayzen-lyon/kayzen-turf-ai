@@ -33,7 +33,9 @@ export function signedPct(value: number | null | undefined, digits = 0): string 
 
 export function signedPts(value: number | null | undefined, digits = 1): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  return `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(digits).replace(".", ",")} pt`;
+  // Arrondi d'abord : −0,4 affiché sans décimale donnait « −0 pt ».
+  const rounded = Number(value.toFixed(digits));
+  return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${Math.abs(rounded).toFixed(digits).replace(".", ",")} pt`;
 }
 
 const INTEGER_FR = new Intl.NumberFormat("fr-FR");
