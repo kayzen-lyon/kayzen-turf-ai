@@ -1,0 +1,41 @@
+name: Diagnostic temporaire
+on:
+  push:
+    branches: [diag/acces-base]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "22"
+      - run: npm i --no-save --ignore-scripts @neondatabase/serverless@1
+      - name: Diagnostic (lecture seule)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          cat > /tmp/d.mjs <<'JS'
+          import { neon } from "@neondatabase/serverless";
+          const sql = neon(process.env.DATABASE_URL);
+          const show = (t, r) => console.log(t, JSON.stringify(r));
+          show("role", await sql`select rolname from pg_roles where rolname = 'app_web'`);
+          show("privs", await sql`select c.relname,
+              has_table_privilege('app_web', c.oid, 'select') as sel,
+              has_table_privilege('app_web', c.oid, 'insert') as ins,
+              has_table_privilege('app_web', c.oid, 'update') as upd
+            from pg_class c join pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relkind in ('r','v','m') order by 1`);
+          show("press", await sql`select r.race_date::text d, p.source, count(*)::int n, max(p.fetched_at)::text last
+            from press_selections p join races r on r.id = p.race_id
+           where r.race_date >= current_date - 3 group by 1,2 order by 1,2`);
+          show("odds", await sql`select r.race_date::text d, count(*)::int entries,
+              count(*) filter (where e.odds is not null and e.odds > 1)::int with_odds,
+              count(distinct r.id) filter (where r.odds_refreshed_at is not null)::int races_refreshed
+            from races r join entries e on e.race_id = r.id
+           where r.race_date >= current_date - 3 group by 1 order by 1`);
+          JS
+          node /tmp/d.mjs
