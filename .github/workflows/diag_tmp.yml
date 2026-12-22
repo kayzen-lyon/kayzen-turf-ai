@@ -18,7 +18,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          cat > /tmp/d.mjs <<'JS'
+          cat > ./diag-tmp.mjs <<'JS'
           import { neon } from "@neondatabase/serverless";
           const sql = neon(process.env.DATABASE_URL);
           const show = (t, r) => console.log(t, JSON.stringify(r));
@@ -38,4 +38,4 @@ jobs:
             from races r join entries e on e.race_id = r.id
            where r.race_date >= current_date - 3 group by 1 order by 1`);
           JS
-          node /tmp/d.mjs
+          node ./diag-tmp.mjs
