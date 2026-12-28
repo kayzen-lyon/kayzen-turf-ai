@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Loader2, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useCurrentPath } from "@/hooks/use-current-path";
 import { usePdfJour } from "@/hooks/use-pdf-jour";
 
 const NAV_LINKS = [
@@ -21,7 +21,7 @@ const NAV_LINKS = [
 const ID_MENU_MOBILE = "menu-navigation-mobile";
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const pathname = useCurrentPath();
   const [mobileOpen, setMobileOpen] = useState(false);
   /* amélioration #14 — compact mode au scroll */
   const [scrolled, setScrolled] = useState(false);

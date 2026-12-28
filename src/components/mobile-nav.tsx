@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { CalendarDays, LineChart, ListOrdered, Radio } from "lucide-react";
+import { useCurrentPath } from "@/hooks/use-current-path";
 
 /**
  * Barre de navigation basse, sur mobile et tablette (sous lg).
@@ -19,7 +19,7 @@ const ITEMS = [
 ] as const;
 
 export function MobileNav() {
-  const pathname = usePathname();
+  const pathname = useCurrentPath();
   return (
     <nav
       aria-label="Navigation rapide"

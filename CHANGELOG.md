@@ -18,6 +18,8 @@ qu'un visiteur peut constater, vit dans `src/lib/changelog.ts` et s'affiche sur
 - Tableau « Mises en direct PMU+ / PMU Play × Force IA », sa route `/api/races/[id]/stakes` et la note de force IA, remplacés par le marché par opérateur. Les relevés `stake_snapshots` restent écrits : ils portent la cote du matin de PMU+.
 
 ### Corrigé
+- Accueil en production : erreur d'hydratation React 418 à chaque visite. La régénération ISR de Vercel donne « /index » à `usePathname()` ; les deux menus passent par `useCurrentPath` (`src/hooks/use-current-path.ts`).
+- `/etat` : plus de fausse alerte « En retard » sur l'import PMU, passé à une fois par jour en novembre (seuil de 14 h porté à 30 h).
 - Page course : une course terminée sans aucune cote enregistrée n'affiche plus « Cotes PMU non encore publiées », mais dit que le relevé n'a pas tourné. Constat du 15/11/2026 : tous les workflows GitHub Actions étaient refusés depuis 0 h 55 (« recent account payments have failed or your spending limit needs to be increased »), donc plus aucune cote n'entrait en base.
 - Page « Chronos, poids et forme » : contraste de la pastille « Bonne forme » en thème clair (WCAG 1.4.3).
 

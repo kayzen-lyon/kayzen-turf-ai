@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 /**
- * Écart normal maximal entre les deux imports quotidiens (04:30 et 17:30 UTC) :
- * 13 h. Au-delà de 14 h, un import a manqué.
+ * Un import par jour (17:30 UTC, voir import_pmu.yml), que GitHub Actions lance
+ * avec jusqu'à cinq ou six heures de retard. Au-delà de 30 h, il a manqué.
  */
-const IMPORT_EN_RETARD_MS = 14 * 3_600_000;
+const IMPORT_EN_RETARD_MS = 30 * 3_600_000;
 /** Rapport hebdomadaire : au-delà de huit jours, une génération a manqué. */
 const RAPPORT_EN_RETARD_MS = 8 * 24 * 3_600_000;
 
@@ -58,8 +58,8 @@ function lignes(etat: Extract<EtatDonnees, { mode: "connecte" }>, maintenant: nu
       valeur: dernierImport ? `${heureParis(dernierImport)} (${age(dernierImport, maintenant)})` : "Aucun import depuis 7 jours",
       detail:
         ecart(dernierImport) > IMPORT_EN_RETARD_MS
-          ? "En retard : deux imports sont planifiés chaque jour, l'un d'eux a manqué. Le programme affiché peut être incomplet."
-          : "Deux imports planifiés par jour (6 h 30 et 19 h 30, heure d'été), pour la veille, le jour et le lendemain.",
+          ? "En retard : un import est planifié chaque soir, le dernier a manqué. Le programme affiché peut être incomplet."
+          : "Un import planifié chaque soir, pour la veille, le jour et le lendemain.",
       alerte: ecart(dernierImport) > IMPORT_EN_RETARD_MS,
     },
     {
