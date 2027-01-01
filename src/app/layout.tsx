@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s — Kayzen Turf",
   },
   description:
-    "Analysez les courses PMU avec l'intelligence artificielle : probabilités calibrées, avis IA face au marché, tickets et suivi de performance. Hier, aujourd'hui, demain.",
+    "Analysez les courses PMU avec l'intelligence artificielle : probabilités calibrées, avis IA face au marché, tickets et suivi de performance.",
   keywords: ["pronostics PMU", "turf IA", "value bet", "courses hippiques", "Quinte+", "analyse turf"],
   authors: [{ name: "Kayzen Lyon", url: "https://kayzen-lyon.fr" }],
   robots: { index: true, follow: true },
